@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Cookiebot Geolocation Test - Debug</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Cookiebot CMP script -->
+  <script
+    id="Cookiebot"
+    src="https://consent.cookiebot.com/uc.js"
+    data-cbid="e2769309-3672-42d4-bc3f-d56333e6a880"
+    data-blockingmode="auto"
+    type="text/javascript"
+  ></script>
+
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2rem; }
+    #debug { margin-top: 2rem; padding: 1rem; border: 1px solid #ccc; background: #f9f9f9; }
+    .spacer { height: 2000px; } /* force scroll */
+    pre { background: #eee; padding: 0.5rem; }
+  </style>
+</head>
+<body>
+  <h1>Cookiebot Geolocation Test Page</h1>
+  <p>This page reproduces the article’s script. Scroll down to trigger implicit consent outside the EU.</p>
+
+  <div id="debug">
+    <h2>Debug Info</h2>
+    <p><strong>Country:</strong> <span id="country">loading…</span></p>
+    <p><strong>Consent Method:</strong> <span id="method">loading…</span></p>
+    <p><strong>Consent Object:</strong></p>
+    <pre id="consent">loading…</pre>
+  </div>
+
+  <div class="spacer"></div>
+
+  <!-- Script exactly as in the article -->
+  <script type="text/javascript">
+    window.addEventListener('CookiebotOnDialogDisplay', function () {
+      if (new RegExp(`${Cookiebot.userCountry.toUpperCase()}`).test(
+        'AT|BE|BG|CY|CZ|DE|DK|EE|ES|FI|FR|GB|GR|HR|HU|IE|IT|LT|LU|LV|MT|NL|PL|PT|RO|SE|SI|SK')) {
+        Cookiebot.dialog.consentLevel = 'implied';
+        Cookiebot.dialog.setOnscrollEvent();
+        console.log("DEBUG: EU detected → consentLevel set to implied");
+      }
+    });
+  </script>
+
+  <!-- Debug logger -->
+  <script>
+    function updateDebug() {
+      if (window.Cookiebot) {
+        document.getElementById("country").textContent = Cookiebot.userCountry || "N/A";
+        document.getElementById("method").textContent = Cookiebot.consent?.method || "N/A";
+        document.getElementById("consent").textContent = JSON.stringify(Cookiebot.consent, null, 2);
+        console.log("DEBUG - Country:", Cookiebot.userCountry);
+        console.log("DEBUG - Consent:", Cookiebot.consent);
+      }
+    }
+
+    window.addEventListener("CookieConsentDeclaration", updateDebug);
+    window.addEventListener("CookiebotOnConsentReady", updateDebug);
+  </script>
+</body>
+</html>
